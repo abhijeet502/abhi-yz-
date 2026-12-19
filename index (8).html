@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>ClearFrame Studio</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#0b0e13;--panel:#141a22;--panel2:#1a222c;--line:#263140;--text:#e6e9ef;--muted:#8d99aa;--accent:#35e0c4;--warn:#ffb020;--danger:#ff4d4d}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+.banner{position:sticky;top:0;z-index:30;background:linear-gradient(90deg,#4a2f00,#5c3a00);color:#ffe3a6;border-bottom:1px solid #8a5a00;padding:8px 12px;font-size:12.5px;font-weight:600;text-align:center}
+.wrap{max-width:1100px;margin:0 auto;padding:10px 10px 30px}
+h1{margin:6px 2px 10px;font-size:18px}
+h1 span{color:var(--accent)}
+h1 small{color:var(--muted);font-weight:500;font-size:12px;margin-left:8px}
+.stage{position:relative;background:#000;border:2px solid var(--line);border-radius:12px;overflow:hidden;transition:border-color .15s}
+.stage.danger{border-color:var(--danger);animation:flash .5s infinite alternate}
+@keyframes flash{from{box-shadow:0 0 0 0 rgba(255,77,77,.0)}to{box-shadow:0 0 24px 4px rgba(255,77,77,.75)}}
+#view{display:block;width:100%;height:auto;max-height:68vh;object-fit:contain;background:#05070a}
+.placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--muted);font-size:14px;line-height:1.5;pointer-events:none}
+.placeholder.hidden{display:none}
+.hud{position:absolute;top:8px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none;max-width:70%}
+.hud.tl{left:8px}.hud.tr{right:8px;justify-content:flex-end}
+.pill{font:600 12px system-ui,sans-serif;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.15);padding:5px 10px;border-radius:999px;color:#fff;backdrop-filter:blur(4px)}
+.pill.dim{color:var(--muted)}.pill.ok{color:var(--accent)}.pill.mid{color:var(--warn)}.pill.low{color:var(--danger)}
+.advice{position:absolute;left:8px;right:8px;bottom:8px;background:rgba(0,0,0,.66);border:1px solid rgba(255,255,255,.15);border-left:6px solid var(--accent);border-radius:10px;padding:8px 12px;backdrop-filter:blur(4px);pointer-events:none}
+.advice.lv1{border-left-color:var(--warn)}.advice.lv2{border-left-color:var(--danger)}
+#advMain{font-weight:800;font-size:15px;letter-spacing:.2px}
+.advice.lv1 #advMain{color:var(--warn)}.advice.lv2 #advMain{color:var(--danger)}
+#advSub{font-size:12px;color:#c5ccd6;margin-top:2px}
+.bar{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+@media (max-width:520px){.bar{grid-template-columns:1fr 1fr}}
+.btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:11px 10px;border-radius:10px;font:700 13px system-ui,sans-serif;cursor:pointer;text-align:center;min-height:44px;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.primary{background:var(--accent);color:#04201b;border-color:var(--accent)}
+.btn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.msg{min-height:22px;margin:8px 2px;font-size:13px;color:var(--muted)}
+.msg.err{color:var(--danger)}.msg.ok{color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.card h2{margin:0 0 10px;font-size:11.5px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted)}
+.ctl{margin-bottom:12px}
+.ctl .lbl{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}
+.ctl output{font:12px ui-monospace,Menlo,Consolas,monospace;color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent);margin:0;height:22px}
+select{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px;font-size:13px}
+.sw{display:flex;align-items:center;justify-content:space-between;padding:9px 0;font-size:13px;border-top:1px solid var(--line)}
+.sw:first-of-type{border-top:0;padding-top:0}
+.sw input{width:20px;height:20px;accent-color:var(--accent)}
+.note{font-size:11.5px;color:var(--muted);line-height:1.5;margin:8px 0 0}
+#objList{list-style:none;margin:0;padding:0;font-size:12.5px}
+#objList li{padding:6px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}
+#objList li:first-child{border-top:0}
+#objList .r1{color:var(--warn)}#objList .r2{color:var(--danger);font-weight:700}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+video#vid{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="banner" id="banner">⚠ Demo only — NOT a driving aid or ADAS. Don't operate it while driving: mount the phone and let a passenger run it.</div>
+
+<main class="wrap">
+  <h1>ClearFrame <span>Studio</span><small>Night assist · live dehaze · sight-distance advisor</small></h1>
+
+  <div class="stage" id="stage">
+    <canvas id="view" width="960" height="540" aria-label="Enhanced live view"></canvas>
+    <div class="placeholder" id="placeholder">Start the camera (rear camera by default) or pick a photo.</div>
+    <div class="hud tl"><span class="pill dim" id="hudScore">Visibility —</span><span class="pill dim" id="hudTags">—</span></div>
+    <div class="hud tr"><span class="pill dim" id="hudFps">—</span></div>
+    <div class="advice" id="advice"><div id="advMain">Waiting for a source…</div><div id="advSub"></div></div>
+  </div>
+
+  <div class="bar">
+    <button class="btn primary" id="btnCam" type="button" aria-pressed="false">Start camera</button>
+    <button class="btn" id="btnFlip" type="button" disabled>Flip front/rear</button>
+    <label class="btn" for="fileInput">Photo</label>
+    <input type="file" id="fileInput" accept="image/*" class="sr">
+    <button class="btn" id="btnCmp" type="button">Hold: original</button>
+  </div>
+  <div class="msg" id="msg" role="status" aria-live="polite"></div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Night assist</h2>
+      <div class="ctl">
+        <div class="lbl"><label for="slBoost">Auto-dehaze strength</label><output id="vBoost" for="slBoost">100%</output></div>
+        <input type="range" id="slBoost" min="40" max="160" value="100">
+      </div>
+      <label class="sw"><span>Object detection (TF.js COCO-SSD)</span><input type="checkbox" id="chkDet" checked></label>
+      <label class="sw"><span>Beep + vibrate on danger</span><input type="checkbox" id="chkSound"></label>
+      <label class="sw"><span>Python engine (Pyodide)</span><input type="checkbox" id="chkPy" checked></label>
+      <p class="note" id="engineNote">Engine: JavaScript</p>
+      <p class="note">Dehaze strength, contrast, gamma, shadow lift and highlight roll-off are tuned automatically ~3×/second from what the camera sees (fog, darkness, headlight glare).</p>
+    </div>
+
+    <div class="card">
+      <h2>Safe-speed advisor</h2>
+      <div class="ctl">
+        <div class="lbl"><label for="slSpeed">Your speed</label><output id="vSpeed" for="slSpeed">50 km/h</output></div>
+        <input type="range" id="slSpeed" min="10" max="130" value="50">
+      </div>
+      <div class="ctl">
+        <div class="lbl"><label for="selRoad">Road surface</label></div>
+        <select id="selRoad"><option value="dry">Dry</option><option value="wet">Wet</option></select>
+      </div>
+      <div class="ctl">
+        <div class="lbl"><label for="slHc">Camera height</label><output id="vHc" for="slHc">1.3 m</output></div>
+        <input type="range" id="slHc" min="8" max="22" value="13">
+      </div>
+      <div class="ctl">
+        <div class="lbl"><label for="slHor">Horizon line</label><output id="vHor" for="slHor">45%</output></div>
+        <input type="range" id="slHor" min="25" max="65" value="45">
+      </div>
+      <p class="note">New idea: it estimates how far you can actually see (lit, contrasty road ahead) and compares that with your stopping distance, then suggests a speed you could stop within. Set the horizon line to where the road meets the sky. Rough estimate only.</p>
+    </div>
+
+    <div class="card">
+      <h2>Objects in view</h2>
+      <ul id="objList"><li><span>Nothing detected yet</span></li></ul>
+      <p class="note">Distance uses ground-plane geometry; "TTC" is time-to-contact from how fast an object grows between frames (needs a few frames, live camera only).</p>
+    </div>
+
+    <div class="card">
+      <h2>Actions</h2>
+      <div class="bar" style="grid-template-columns:1fr 1fr;margin-top:0">
+        <button class="btn" id="btnSave" type="button" disabled>Save frame</button>
+        <button class="btn" id="btnReset" type="button">Reset settings</button>
+      </div>
+      <p class="note">Everything runs in your browser. Object detection and Python load from CDNs on first use (needs internet); if they can't load, the built-in JavaScript logic keeps working.</p>
+    </div>
+  </div>
+</main>
+
+<video id="vid" playsinline muted></video>
+
+<script>
+(function(){
+'use strict';
+
+var $=function(id){return document.getElementById(id);};
+function clamp(x,a,b){return x<a?a:(x>b?b:x);}
+
+/* ---------- DOM ---------- */
+var view=$('view'), vctx=view.getContext('2d');
+var stage=$('stage'), placeholder=$('placeholder'), vid=$('vid');
+var hudScore=$('hudScore'), hudTags=$('hudTags'), hudFps=$('hudFps');
+var advice=$('advice'), advMain=$('advMain'), advSub=$('advSub');
+var btnCam=$('btnCam'), btnFlip=$('btnFlip'), fileInput=$('fileInput'), btnCmp=$('btnCmp');
+var btnSave=$('btnSave'), btnReset=$('btnReset'), msgEl=$('msg'), objList=$('objList');
+var slBoost=$('slBoost'), slSpeed=$('slSpeed'), selRoad=$('selRoad'), slHc=$('slHc'), slHor=$('slHor');
+var vBoost=$('vBoost'), vSpeed=$('vSpeed'), vHc=$('vHc'), vHor=$('vHor');
+var chkDet=$('chkDet'), chkSound=$('chkSound'), chkPy=$('chkPy'), engineNote=$('engineNote');
+
+function setMsg(t,k){ msgEl.textContent=t||''; msgEl.className='msg'+(k?' '+k:''); }
+
+/* ---------- state ---------- */
+var src={kind:'none',el:null,w:0,h:0};
+var cw=960, ch=540;
+var srcCanvas=document.createElement('canvas'), sctx=srcCanvas.getContext('2d');
+var outCanvas=document.createElement('canvas'), octx=outCanvas.getContext('2d');
+var procCanvas=document.createElement('canvas'), pctx=null, mnA=null, tmpA=null, dkA=null;
+var needProcess=true, needRender=true, showOrig=false;
+var P={dehaze:0.1,contrast:1.05,gamma:1,shadow:0.15,highlight:0.15};
+var stream=null, devs=[], curDevId=null, facing='environment', camLabel='';
+var horizonUntil=0;
+
+/* ---------- WebGL dehaze pipeline ---------- */
+var glCanvas=document.createElement('canvas');
+var gl=null, glOK=false, glProg=null, glTex=null, U={};
+var VS='attribute vec2 a_pos;varying vec2 v_uv;void main(){v_uv=a_pos*0.5+0.5;gl_Position=vec4(a_pos,0.0,1.0);}';
+var FS=[
+'precision mediump float;',
+'varying vec2 v_uv;',
+'uniform sampler2D u_tex;',
+'uniform vec2 u_texel;',
+'uniform float u_dehaze;',
+'uniform float u_contrast;',
+'uniform float u_gamma;',
+'uniform float u_shadow;',
+'uniform float u_highlight;',
+'float luma(vec3 c){return dot(c,vec3(0.2126,0.7152,0.0722));}',
+'vec3 tap(vec2 o){return texture2D(u_tex,v_uv+o*u_texel).rgb;}',
+'float roll(float x,float k){if(x<=k)return x;float r=1.0-k;return k+r*(1.0-exp(-(x-k)/r));}',
+'void main(){',
+'  vec3 c=texture2D(u_tex,v_uv).rgb;',
+'  float A=0.86;',
+'  float dark=1.0;',
+'  for(int i=-1;i<=1;i++){',
+'    for(int k=-1;k<=1;k++){',
+'      vec3 s=tap(vec2(float(i),float(k))*4.0);',
+'      dark=min(dark,min(s.r,min(s.g,s.b)));',
+'    }',
+'  }',
+'  float t=clamp(1.0-u_dehaze*0.92*(dark/A),0.2,1.0);',
+'  vec3 col=(c-vec3(A))/t+vec3(A);',
+'  col=clamp((col-0.5)*u_contrast+0.5,0.0,2.0);',
+'  float l=clamp(luma(col),0.0,1.0);',
+'  float lift=u_shadow*0.5*pow(1.0-l,3.0);',
+'  col+=max(vec3(1.0)-col,vec3(0.0))*lift*0.6;',
+'  col=pow(max(col,vec3(0.0)),vec3(1.0/u_gamma));',
+'  if(u_highlight>0.001){',
+'    float kn=1.0-0.55*u_highlight;',
+'    col=vec3(roll(col.r,kn),roll(col.g,kn),roll(col.b,kn));',
+'  }',
+'  gl_FragColor=vec4(clamp(col,0.0,1.0),1.0);',
+'}'
+].join('\n');
+
+function compile(type,s){
+  var sh=gl.createShader(type); gl.shaderSource(sh,s); gl.compileShader(sh);
+  if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS)){ var lg=gl.getShaderInfoLog(sh); gl.deleteShader(sh); throw new Error('Shader: '+lg); }
+  return sh;
+}
+function setupGL(){
+  glOK=false;
+  try{
+    if(!gl){
+      var o={preserveDrawingBuffer:true,premultipliedAlpha:false,antialias:false,alpha:false};
+      gl=glCanvas.getContext('webgl',o)||glCanvas.getContext('experimental-webgl',o);
+    }
+    if(!gl) return false;
+    glProg=gl.createProgram();
+    gl.attachShader(glProg,compile(gl.VERTEX_SHADER,VS));
+    gl.attachShader(glProg,compile(gl.FRAGMENT_SHADER,FS));
+    gl.bindAttribLocation(glProg,0,'a_pos');
+    gl.linkProgram(glProg);
+    if(!gl.getProgramParameter(glProg,gl.LINK_STATUS)) throw new Error('Link: '+gl.getProgramInfoLog(glProg));
+    gl.useProgram(glProg);
+    var buf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+    glTex=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,glTex);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    ['u_tex','u_texel','u_dehaze','u_contrast','u_gamma','u_shadow','u_highlight'].forEach(function(n){ U[n]=gl.getUniformLocation(glProg,n); });
+    gl.uniform1i(U.u_tex,0);
+    gl.viewport(0,0,glCanvas.width,glCanvas.height);
+    glOK=true; return true;
+  }catch(e){ console.warn('WebGL unavailable, using 2D fallback:',e.message||e); glOK=false; return false; }
+}
+glCanvas.addEventListener('webglcontextlost',function(e){ e.preventDefault(); glOK=false; needProcess=true; },false);
+glCanvas.addEventListener('webglcontextrestored',function(){ setupGL(); needProcess=true; },false);
+
+function renderGL(p){
+  gl.useProgram(glProg);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,glTex);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,srcCanvas);
+  gl.uniform2f(U.u_texel,1/cw,1/ch);
+  gl.uniform1f(U.u_dehaze,p.dehaze); gl.uniform1f(U.u_contrast,p.contrast); gl.uniform1f(U.u_gamma,p.gamma);
+  gl.uniform1f(U.u_shadow,p.shadow); gl.uniform1f(U.u_highlight,p.highlight);
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  octx.drawImage(glCanvas,0,0,cw,ch);
+}
+
+function rollJS(x,k){ if(x<=k) return x; var r=1-k; return k+r*(1-Math.exp(-(x-k)/r)); }
+function process2D(p){
+  var pw=Math.min(cw,480), ph=Math.max(2,Math.round(ch*pw/cw));
+  if(!pctx||procCanvas.width!==pw||procCanvas.height!==ph){
+    procCanvas.width=pw; procCanvas.height=ph; pctx=procCanvas.getContext('2d',{willReadFrequently:true});
+    mnA=new Float32Array(pw*ph); tmpA=new Float32Array(pw*ph); dkA=new Float32Array(pw*ph);
+  }
+  pctx.drawImage(srcCanvas,0,0,pw,ph);
+  var img=pctx.getImageData(0,0,pw,ph), d=img.data, n=pw*ph, i,x,y,k,m,xx,yy;
+  for(i=0;i<n;i++) mnA[i]=Math.min(d[i*4],d[i*4+1],d[i*4+2])/255;
+  var R=2;
+  for(y=0;y<ph;y++)for(x=0;x<pw;x++){ m=1; for(k=-R;k<=R;k++){ xx=clamp(x+k,0,pw-1); if(mnA[y*pw+xx]<m)m=mnA[y*pw+xx]; } tmpA[y*pw+x]=m; }
+  for(y=0;y<ph;y++)for(x=0;x<pw;x++){ m=1; for(k=-R;k<=R;k++){ yy=clamp(y+k,0,ph-1); if(tmpA[yy*pw+x]<m)m=tmpA[yy*pw+x]; } dkA[y*pw+x]=m; }
+  var A=0.86, invG=1/p.gamma, kn=1-0.55*p.highlight, doRoll=p.highlight>0.001, c3=[0,0,0], c;
+  for(i=0;i<n;i++){
+    var t=clamp(1-p.dehaze*0.92*(dkA[i]/A),0.2,1);
+    c3[0]=d[i*4]/255; c3[1]=d[i*4+1]/255; c3[2]=d[i*4+2]/255;
+    for(c=0;c<3;c++){ c3[c]=clamp(((c3[c]-A)/t+A-0.5)*p.contrast+0.5,0,2); }
+    var l=clamp(0.2126*c3[0]+0.7152*c3[1]+0.0722*c3[2],0,1);
+    var lift=p.shadow*0.5*Math.pow(1-l,3)*0.6;
+    for(c=0;c<3;c++){
+      var q=c3[c]+Math.max(1-c3[c],0)*lift;
+      q=Math.pow(Math.max(q,0),invG);
+      if(doRoll) q=rollJS(q,kn);
+      d[i*4+c]=clamp(q,0,1)*255+0.5;
+    }
+    d[i*4+3]=255;
+  }
+  pctx.putImageData(img,0,0);
+  octx.drawImage(procCanvas,0,0,cw,ch);
+}
+
+function useGL(){ return glOK; }
+
+function setSize(w,h){
+  var maxDim=src.kind==='cam'?800:1280;
+  var s=Math.min(1,maxDim/Math.max(w,h));
+  cw=Math.max(2,Math.round(w*s)); ch=Math.max(2,Math.round(h*s));
+  srcCanvas.width=cw; srcCanvas.height=ch; outCanvas.width=cw; outCanvas.height=ch;
+  view.width=cw; view.height=ch; glCanvas.width=cw; glCanvas.height=ch;
+  if(gl&&glOK) gl.viewport(0,0,cw,ch);
+}
+
+function drawSource(){
+  if(src.kind==='none') return false;
+  if(src.kind==='cam' && vid.readyState<2) return false;
+  sctx.imageSmoothingEnabled=true; sctx.imageSmoothingQuality='high';
+  sctx.drawImage(src.el,0,0,cw,ch);
+  return true;
+}
+function processFrame(){
+  if(!drawSource()) return false;
+  if(useGL()){
+    try{ renderGL(P); }
+    catch(e){ console.warn('WebGL failed, 2D fallback:',e.message||e); glOK=false; process2D(P); }
+  } else process2D(P);
+  return true;
+}
+
+/* ---------- shared logic config ---------- */
+var AW=64, AH=48;
+function cfg(){
+  return {hor:+slHor.value/100, hc:+slHc.value/10, vfov:45, speed:+slSpeed.value, wet:selRoad.value==='wet'};
+}
+function geom(c){
+  var f=0.5/Math.tan(c.vfov*Math.PI/360), mu=c.wet?0.4:0.7, v=c.speed/3.6;
+  return {f:f,mu:mu,dstop:v*1.5+v*v/(2*mu*9.81)};
+}
+function groundDist(yb,c,f,cap){ var dy=yb-c.hor; if(dy<=0.012) return null; return Math.min(cap,c.hc*f/dy); }
+
+/* ---------- Python logic (runs in Pyodide; mirrored in JS below) ---------- */
+var PY_SRC=`
+import json, math
+
+ROAD = {"person", "bicycle", "car", "motorcycle", "bus", "truck", "dog", "cat", "horse", "cow", "sheep"}
+_tracks = []
+_next = [1]
+
+def _clamp(x, a, b):
+    return a if x < a else (b if x > b else x)
+
+def _geom(cfg):
+    f = 0.5 / math.tan(math.radians(cfg["vfov"]) / 2)
+    mu = 0.4 if cfg["wet"] else 0.7
+    v = cfg["speed"] / 3.6
+    return f, mu, v * 1.5 + v * v / (2 * mu * 9.81)
+
+def _ground(yb, cfg, f, cap):
+    dy = yb - cfg["hor"]
+    if dy <= 0.012:
+        return None
+    return min(cap, cfg["hc"] * f / dy)
+
+def analyze_json(px, w, h, cfg_json):
+    """Visibility analysis of an RGBA frame: haze, darkness, glare, contrast, usable road rows, sight distance."""
+    cfg = json.loads(cfg_json)
+    try:
+        buf = px.to_bytes()
+    except AttributeError:
+        buf = bytes(px.to_py())
+    n = w * h
+    lum = [0.0] * n
+    mnv = [0.0] * n
+    total = 0.0
+    for i in range(n):
+        r = buf[i * 4] / 255.0
+        g = buf[i * 4 + 1] / 255.0
+        b = buf[i * 4 + 2] / 255.0
+        v = 0.2126 * r + 0.7152 * g + 0.0722 * b
+        lum[i] = v
+        mnv[i] = min(r, g, b)
+        total += v
+    mean = total / n
+    crushed = sum(1 for v in lum if v < 0.08) / n
+    blown = sum(1 for v in lum if v > 0.94) / n
+    s = sorted(lum)
+    p5 = s[int(n * 0.05)]
+    p95 = s[min(n - 1, int(n * 0.95))]
+
+    dsum = 0.0
+    for y in range(h):
+        for x in range(w):
+            m = 1.0
+            for yy in range(max(0, y - 1), min(h - 1, y + 1) + 1):
+                for xx in range(max(0, x - 1), min(w - 1, x + 1) + 1):
+                    v = mnv[yy * w + xx]
+                    if v < m:
+                        m = v
+            dsum += m
+    dcm = dsum / n
+
+    cx4 = w // 4
+    cy4 = h // 4
+    cm = [0.0] * (cx4 * cy4)
+    for y in range(h):
+        for x in range(w):
+            cm[(y >> 2) * cx4 + (x >> 2)] += lum[y * w + x] / 16.0
+    gn = 0
+    for y in range(h):
+        for x in range(w):
+            if lum[y * w + x] <= 0.92:
+                continue
+            ccx = x >> 2
+            ccy = y >> 2
+            sm = 0.0
+            cnt = 0
+            for yy in range(max(0, ccy - 1), min(cy4 - 1, ccy + 1) + 1):
+                for xx in range(max(0, ccx - 1), min(cx4 - 1, ccx + 1) + 1):
+                    sm += cm[yy * cx4 + xx]
+                    cnt += 1
+            if sm / cnt < 0.5:
+                gn += 1
+    garea = gn / n
+
+    hor_row = int(cfg["hor"] * h)
+    x0 = int(w * 0.16)
+    x1 = int(w * 0.84)
+    rc = x1 - x0
+    row_m = [0.0] * h
+    row_s = [0.0] * h
+    for y in range(h):
+        rs = 0.0
+        rq = 0.0
+        for x in range(x0, x1):
+            v = lum[y * w + x]
+            rs += v
+            rq += v * v
+        rm = rs / rc
+        row_m[y] = rm
+        row_s[y] = math.sqrt(max(0.0, rq / rc - rm * rm))
+    ref = max(0.015, sum(row_s[h - 6:h]) / 6.0)
+    bad = 0
+    rfar = h - 1
+    for y in range(h - 1, hor_row, -1):
+        if row_m[y] > 0.06 and row_s[y] >= 0.4 * ref:
+            rfar = y
+            bad = 0
+        else:
+            bad += 1
+            if bad > 2:
+                break
+    f = 0.5 / math.tan(math.radians(cfg["vfov"]) / 2)
+    if rfar <= hor_row + 1:
+        sight = 120.0
+    else:
+        dy = (rfar + 0.5) / h - cfg["hor"]
+        sight = 120.0 if dy <= 0.012 else min(120.0, cfg["hc"] * f / dy)
+
+    rng = p95 - p5
+    night = mean < 0.22 or crushed > 0.55
+    haze = dcm > 0.42 and rng < 0.45 and mean > 0.35
+    low_c = rng < 0.25
+    glare = garea > 0.002
+    score = 100.0
+    score -= _clamp((0.55 - rng) / 0.55, 0, 1) * 35
+    score -= _clamp((crushed - 0.2) / 0.6, 0, 1) * 25
+    score -= _clamp((dcm - 0.3) / 0.4, 0, 1) * 25
+    score -= _clamp(garea / 0.04, 0, 1) * 15
+    score = _clamp(score, 0, 100)
+    recs = {
+        "dehaze": (0.3 + 0.6 * _clamp((dcm - 0.35) / 0.35, 0, 1)) if haze else 0.08,
+        "contrast": (1 + _clamp((0.45 - rng) / 0.45, 0, 1) * 0.9) if low_c else 1.05,
+        "gamma": (1 + _clamp((0.25 - mean) / 0.25, 0, 1) * 0.6) if night else 1.0,
+        "shadow": (0.4 + 0.6 * _clamp(crushed, 0, 1)) if (night or crushed > 0.3) else 0.15,
+        "highlight": (0.5 + 0.5 * _clamp(garea / 0.03, 0, 1)) if glare else (0.4 if blown > 0.02 else 0.15),
+    }
+    return json.dumps({
+        "mean": mean, "crushed": crushed, "blown": blown, "dcm": dcm, "glareArea": garea,
+        "rfar": rfar, "sightD": sight,
+        "flags": {"night": night, "haze": haze, "lowC": low_c, "glare": glare},
+        "score": score, "recs": recs,
+    })
+
+def reset_tracks():
+    global _tracks
+    _tracks = []
+
+def _iou(a, b):
+    x0 = max(a["x"], b["x"])
+    y0 = max(a["y"], b["y"])
+    x1 = min(a["x"] + a["w"], b["x"] + b["w"])
+    y1 = min(a["y"] + a["h"], b["y"] + b["h"])
+    inter = max(0.0, x1 - x0) * max(0.0, y1 - y0)
+    u = a["w"] * a["h"] + b["w"] * b["h"] - inter
+    return inter / u if u > 0 else 0.0
+
+def track_json(dets_json, t, cfg_json):
+    """IoU tracker + time-to-contact (from bounding-box growth) + ground-plane distance + risk level."""
+    global _tracks
+    dets = json.loads(dets_json)
+    cfg = json.loads(cfg_json)
+    f, mu, dstop = _geom(cfg)
+    for tr in _tracks:
+        tr["m"] = False
+    for d in dets:
+        best = None
+        bi = 0.3
+        for tr in _tracks:
+            if tr["m"] or tr["cls"] != d["cls"]:
+                continue
+            i = _iou(tr, d)
+            if i > bi:
+                bi = i
+                best = tr
+        if best is None:
+            best = {"id": _next[0], "cls": d["cls"], "hist": []}
+            _next[0] += 1
+            _tracks.append(best)
+        best["m"] = True
+        best["x"] = d["x"]
+        best["y"] = d["y"]
+        best["w"] = d["w"]
+        best["h"] = d["h"]
+        best["score"] = d["score"]
+        best["t"] = t
+        best["hist"].append((t, d["h"]))
+        best["hist"] = [e for e in best["hist"] if t - e[0] <= 1.2]
+    _tracks = [tr for tr in _tracks if tr["m"] or t - tr["t"] < 1.0]
+    out = []
+    for tr in _tracks:
+        if not tr["m"]:
+            continue
+        tau = None
+        hs = tr["hist"]
+        if len(hs) >= 3 and hs[-1][0] - hs[0][0] >= 0.4 and hs[0][1] > 0 and hs[-1][1] > 0:
+            g = (math.log(hs[-1][1]) - math.log(hs[0][1])) / (hs[-1][0] - hs[0][0])
+            if g > 0.08:
+                tau = min(10.0, 1.0 / g)
+        yb = tr["y"] + tr["h"]
+        dist = _ground(yb, cfg, f, 200.0)
+        cx = tr["x"] + tr["w"] / 2
+        in_path = 0.3 <= cx <= 0.7 and yb > cfg["hor"] + 0.02
+        risk = 0
+        if tr["cls"] in ROAD and in_path:
+            if tau is not None and tau < 2.5:
+                risk = 2
+            elif tau is not None and tau < 4.5:
+                risk = 1
+            if dist is not None:
+                if dist < dstop * 0.4:
+                    risk = 2
+                elif dist < dstop:
+                    risk = max(risk, 1)
+        out.append({"id": tr["id"], "cls": tr["cls"], "score": tr["score"], "x": tr["x"], "y": tr["y"],
+                    "w": tr["w"], "h": tr["h"], "tau": tau, "dist": dist, "inPath": in_path, "risk": risk})
+    return json.dumps(out)
+
+def advise_json(d, cfg_json):
+    """Compare sight distance with stopping distance and suggest a speed you could stop within."""
+    cfg = json.loads(cfg_json)
+    f, mu, dstop = _geom(cfg)
+    vs = mu * 9.81 * (-1.5 + math.sqrt(2.25 + 2 * d / (mu * 9.81))) * 3.6
+    level = 0 if d >= dstop else (1 if d >= 0.7 * dstop else 2)
+    return json.dumps({"D": d, "dStop": dstop, "vSafe": vs, "level": level})
+`;
+
+/* ---------- JS mirror of the same logic (instant, and the fallback) ---------- */
+var ROAD={person:1,bicycle:1,car:1,motorcycle:1,bus:1,truck:1,dog:1,cat:1,horse:1,cow:1,sheep:1};
+var jsTracks=[], jsNext=1;
+
+function analyzeJS(d,w,h,c){
+  var n=w*h,i,x,y,lum=new Float32Array(n),mnv=new Float32Array(n),sum=0;
+  for(i=0;i<n;i++){
+    var r=d[i*4]/255,g=d[i*4+1]/255,b=d[i*4+2]/255;
+    var l=0.2126*r+0.7152*g+0.0722*b;
+    lum[i]=l; mnv[i]=Math.min(r,g,b); sum+=l;
+  }
+  var mean=sum/n, cN=0, bN=0;
+  for(i=0;i<n;i++){ if(lum[i]<0.08)cN++; if(lum[i]>0.94)bN++; }
+  var crushed=cN/n, blown=bN/n;
+  var sorted=Array.prototype.slice.call(lum).sort(function(a,b){return a-b;});
+  var p5=sorted[Math.floor(n*0.05)], p95=sorted[Math.min(n-1,Math.floor(n*0.95))];
+  var dsum=0;
+  for(y=0;y<h;y++)for(x=0;x<w;x++){
+    var m=1;
+    for(var yy=Math.max(0,y-1);yy<=Math.min(h-1,y+1);yy++)for(var xx=Math.max(0,x-1);xx<=Math.min(w-1,x+1);xx++){ var v=mnv[yy*w+xx]; if(v<m)m=v; }
+    dsum+=m;
+  }
+  var dcm=dsum/n;
+  var cx4=w>>2, cy4=h>>2, cm=new Float32Array(cx4*cy4);
+  for(y=0;y<h;y++)for(x=0;x<w;x++) cm[(y>>2)*cx4+(x>>2)]+=lum[y*w+x]/16;
+  var gN=0;
+  for(y=0;y<h;y++)for(x=0;x<w;x++){
+    if(lum[y*w+x]<=0.92) continue;
+    var ccx=x>>2, ccy=y>>2, sm=0, cnt=0;
+    for(var ay=Math.max(0,ccy-1);ay<=Math.min(cy4-1,ccy+1);ay++)for(var ax=Math.max(0,ccx-1);ax<=Math.min(cx4-1,ccx+1);ax++){ sm+=cm[ay*cx4+ax]; cnt++; }
+    if(sm/cnt<0.5) gN++;
+  }
+  var garea=gN/n;
+  var horRow=Math.floor(c.hor*h), x0=Math.floor(w*0.16), x1=Math.floor(w*0.84), rc=x1-x0;
+  var rowM=new Array(h), rowS=new Array(h);
+  for(y=0;y<h;y++){
+    var rs=0,rq=0;
+    for(x=x0;x<x1;x++){ var vv=lum[y*w+x]; rs+=vv; rq+=vv*vv; }
+    var rm=rs/rc; rowM[y]=rm; rowS[y]=Math.sqrt(Math.max(0,rq/rc-rm*rm));
+  }
+  var refS=0; for(y=h-6;y<h;y++) refS+=rowS[y];
+  var ref=Math.max(0.015,refS/6);
+  var bad=0, rfar=h-1;
+  for(y=h-1;y>horRow;y--){
+    if(rowM[y]>0.06 && rowS[y]>=0.4*ref){ rfar=y; bad=0; } else { bad++; if(bad>2) break; }
+  }
+  var f=0.5/Math.tan(c.vfov*Math.PI/360), sight;
+  if(rfar<=horRow+1) sight=120;
+  else { var dy=(rfar+0.5)/h-c.hor; sight= dy<=0.012?120:Math.min(120,c.hc*f/dy); }
+  var range=p95-p5;
+  var night=mean<0.22||crushed>0.55;
+  var haze=dcm>0.42&&range<0.45&&mean>0.35;
+  var lowC=range<0.25;
+  var glare=garea>0.002;
+  var score=100-clamp((0.55-range)/0.55,0,1)*35-clamp((crushed-0.2)/0.6,0,1)*25-clamp((dcm-0.3)/0.4,0,1)*25-clamp(garea/0.04,0,1)*15;
+  score=clamp(score,0,100);
+  var recs={
+    dehaze: haze?0.3+0.6*clamp((dcm-0.35)/0.35,0,1):0.08,
+    contrast: lowC?1+clamp((0.45-range)/0.45,0,1)*0.9:1.05,
+    gamma: night?1+clamp((0.25-mean)/0.25,0,1)*0.6:1.0,
+    shadow: (night||crushed>0.3)?0.4+0.6*clamp(crushed,0,1):0.15,
+    highlight: glare?0.5+0.5*clamp(garea/0.03,0,1):(blown>0.02?0.4:0.15)
+  };
+  return {mean:mean,crushed:crushed,blown:blown,dcm:dcm,glareArea:garea,rfar:rfar,sightD:sight,
+    flags:{night:night,haze:haze,lowC:lowC,glare:glare},score:score,recs:recs};
+}
+
+function iou(a,b){
+  var x0=Math.max(a.x,b.x),y0=Math.max(a.y,b.y),x1=Math.min(a.x+a.w,b.x+b.w),y1=Math.min(a.y+a.h,b.y+b.h);
+  var inter=Math.max(0,x1-x0)*Math.max(0,y1-y0), u=a.w*a.h+b.w*b.h-inter;
+  return u>0?inter/u:0;
+}
+function trackJS(dets,t,c){
+  var g=geom(c);
+  jsTracks.forEach(function(tr){ tr.m=false; });
+  dets.forEach(function(d){
+    var best=null,bi=0.3;
+    jsTracks.forEach(function(tr){ if(tr.m||tr.cls!==d.cls) return; var i=iou(tr,d); if(i>bi){bi=i;best=tr;} });
+    if(!best){ best={id:jsNext++,cls:d.cls,hist:[]}; jsTracks.push(best); }
+    best.m=true; best.x=d.x; best.y=d.y; best.w=d.w; best.h=d.h; best.score=d.score; best.t=t;
+    best.hist.push([t,d.h]);
+    best.hist=best.hist.filter(function(e){ return t-e[0]<=1.2; });
+  });
+  jsTracks=jsTracks.filter(function(tr){ return tr.m||t-tr.t<1.0; });
+  var out=[];
+  jsTracks.forEach(function(tr){
+    if(!tr.m) return;
+    var tau=null, hs=tr.hist;
+    if(hs.length>=3 && hs[hs.length-1][0]-hs[0][0]>=0.4 && hs[0][1]>0 && hs[hs.length-1][1]>0){
+      var gr=(Math.log(hs[hs.length-1][1])-Math.log(hs[0][1]))/(hs[hs.length-1][0]-hs[0][0]);
+      if(gr>0.08) tau=Math.min(10,1/gr);
+    }
+    var yb=tr.y+tr.h, dist=groundDist(yb,c,g.f,200), cx=tr.x+tr.w/2;
+    var inPath=cx>=0.3&&cx<=0.7&&yb>c.hor+0.02, risk=0;
+    if(ROAD[tr.cls]&&inPath){
+      if(tau!==null&&tau<2.5) risk=2; else if(tau!==null&&tau<4.5) risk=1;
+      if(dist!==null){ if(dist<g.dstop*0.4) risk=2; else if(dist<g.dstop) risk=Math.max(risk,1); }
+    }
+    out.push({id:tr.id,cls:tr.cls,score:tr.score,x:tr.x,y:tr.y,w:tr.w,h:tr.h,tau:tau,dist:dist,inPath:inPath,risk:risk});
+  });
+  return out;
+}
+function adviseJS(D,c){
+  var g=geom(c);
+  var vs=g.mu*9.81*(-1.5+Math.sqrt(2.25+2*D/(g.mu*9.81)))*3.6;
+  return {D:D,dStop:g.dstop,vSafe:vs,level:D>=g.dstop?0:(D>=0.7*g.dstop?1:2)};
+}
+
+/* ---------- Pyodide loader + engine routing ---------- */
+var pyodide=null, pyState='off', pyAnalyze=null, pyTrack=null, pyAdvise=null, pyReset=null;
+function usePy(){ return chkPy.checked && pyState==='ready'; }
+function engineText(){
+  if(usePy()) engineNote.textContent='Engine: Python (Pyodide) \u2014 analysis, tracking, advisor';
+  else if(chkPy.checked && pyState==='loading') engineNote.textContent='Engine: JavaScript (loading Python, ~10 MB\u2026)';
+  else engineNote.textContent='Engine: JavaScript';
+}
+function loadScript(u){
+  return new Promise(function(res,rej){
+    var s=document.createElement('script'); s.src=u; s.onload=res;
+    s.onerror=function(){ rej(new Error('Could not load '+u)); };
+    document.head.appendChild(s);
+  });
+}
+function loadPy(){
+  if(pyState!=='off') return;
+  pyState='loading'; engineText();
+  var base='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
+  (window.loadPyodide?Promise.resolve():loadScript(base+'pyodide.js')).then(function(){
+    return window.loadPyodide({indexURL:base});
+  }).then(function(p){
+    pyodide=p; p.runPython(PY_SRC);
+    pyAnalyze=p.globals.get('analyze_json'); pyTrack=p.globals.get('track_json');
+    pyAdvise=p.globals.get('advise_json'); pyReset=p.globals.get('reset_tracks');
+    pyState='ready'; engineText(); setMsg('Python engine ready.','ok');
+  }).catch(function(e){
+    pyState='off'; chkPy.checked=false; engineText();
+    setMsg('Python engine unavailable ('+(e&&e.message?e.message:e)+'). Using built-in JavaScript logic.','err');
+  });
+}
+function pyFail(e){
+  console.warn('Python engine error:',e&&e.message||e);
+  chkPy.checked=false; engineText();
+  setMsg('Python engine error \u2014 switched to JavaScript logic.','err');
+}
+function callAnalyze(data){
+  var c=cfg();
+  if(usePy()){ try{ return JSON.parse(pyAnalyze(data,AW,AH,JSON.stringify(c))); }catch(e){ pyFail(e); } }
+  return analyzeJS(data,AW,AH,c);
+}
+function callTrack(dets,t){
+  var c=cfg();
+  if(usePy()){ try{ return JSON.parse(pyTrack(JSON.stringify(dets),t,JSON.stringify(c))); }catch(e){ pyFail(e); } }
+  return trackJS(dets,t,c);
+}
+function callAdvise(D){
+  var c=cfg();
+  if(usePy()){ try{ return JSON.parse(pyAdvise(D,JSON.stringify(c))); }catch(e){ pyFail(e); } }
+  return adviseJS(D,c);
+}
+function resetTrackers(){
+  jsTracks=[]; jsNext=1; liveTracks=[];
+  if(pyReset&&pyState==='ready'){ try{ pyReset(); }catch(e){} }
+}
+
+/* ---------- analysis loop ---------- */
+var aCanvas=document.createElement('canvas'); aCanvas.width=AW; aCanvas.height=AH;
+var actx=aCanvas.getContext('2d',{willReadFrequently:true});
+var histFlags=[], dSm=null, lastA=null;
+var TAG={night:'Night',haze:'Fog/haze',glare:'Glare',lowC:'Low contrast'};
+
+function stableFlags(f){
+  histFlags.push(f); if(histFlags.length>5) histFlags.shift();
+  var out={};
+  ['night','haze','lowC','glare'].forEach(function(k){
+    var c=0; histFlags.forEach(function(h){ if(h[k]) c++; });
+    out[k]=c>=Math.ceil(histFlags.length*0.6);
+  });
+  return out;
+}
+function applyRecs(r){
+  var b=+slBoost.value/100;
+  var T={dehaze:clamp(r.dehaze*b,0,1),contrast:clamp(1+(r.contrast-1)*b,0.6,2.2),gamma:clamp(1+(r.gamma-1)*b,0.6,2.2),
+         shadow:clamp(r.shadow*b,0,1),highlight:clamp(r.highlight*b,0,1)};
+  Object.keys(T).forEach(function(k){ P[k]+=(T[k]-P[k])*0.35; });
+  needProcess=true;
+}
+function renderAdvice(adv){
+  advice.className='advice lv'+adv.level;
+  var sp=Math.round(+slSpeed.value), vs=Math.max(5,Math.round(adv.vSafe/5)*5);
+  if(adv.level===0) advMain.textContent='CLEAR FOR '+sp+' km/h';
+  else if(adv.level===1) advMain.textContent='CAUTION \u2014 SLOW TO \u2248 '+vs+' km/h';
+  else advMain.textContent='SLOW DOWN \u2014 \u2264 '+vs+' km/h';
+  advSub.textContent='Sight \u2248 '+(adv.D>=119.5?'120+':Math.round(adv.D))+' m \u00b7 stopping at '+sp+' km/h \u2248 '+Math.round(adv.dStop)+' m';
+}
+function runAnalysis(){
+  if(src.kind==='none') return;
+  if(src.kind==='cam' && vid.readyState<2) return;
+  var data;
+  try{ actx.drawImage(srcCanvas,0,0,AW,AH); data=actx.getImageData(0,0,AW,AH).data; }catch(e){ return; }
+  var a=callAnalyze(data);
+  lastA=a;
+  var sf=stableFlags(a.flags);
+  dSm=(dSm===null)?a.sightD:dSm*0.7+a.sightD*0.3;
+  var adv=callAdvise(dSm);
+  hudScore.textContent='Visibility '+Math.round(a.score);
+  hudScore.className='pill '+(a.score>=65?'ok':(a.score>=40?'mid':'low'));
+  var names=Object.keys(TAG).filter(function(k){return sf[k];}).map(function(k){return TAG[k];});
+  hudTags.textContent=names.length?names.join(' \u00b7 '):'Clear';
+  hudTags.className='pill'+(names.length?'':' ok');
+  renderAdvice(adv);
+  applyRecs(a.recs);
+}
+
+/* ---------- object detection (TF.js COCO-SSD) + tracking ---------- */
+var detModel=null, modelState='off', detBusy=false, lastDet=0, liveTracks=[], lastBeep=0;
+var TFJS='https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js';
+var COCO='https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js';
+
+function ensureModel(){
+  if(modelState!=='off') return;
+  modelState='loading'; setMsg('Loading object detector\u2026');
+  (window.tf?Promise.resolve():loadScript(TFJS)).then(function(){
+    return window.cocoSsd?Promise.resolve():loadScript(COCO);
+  }).then(function(){
+    return window.cocoSsd.load({base:'lite_mobilenet_v2'});
+  }).then(function(m){
+    detModel=m; modelState='ready'; setMsg('Object detector ready.','ok');
+  }).catch(function(e){
+    modelState='off'; chkDet.checked=false; liveTracks=[]; needRender=true;
+    setMsg('Object detection unavailable ('+(e&&e.message?e.message:e)+'). Dehaze and advisor still work.','err');
+  });
+}
+function runDetection(now){
+  detBusy=true; lastDet=now;
+  detModel.detect(outCanvas,12,0.35).then(function(preds){
+    var t=performance.now()/1000;
+    var dets=preds.map(function(p){
+      return {cls:p['class'],score:p.score,x:p.bbox[0]/cw,y:p.bbox[1]/ch,w:p.bbox[2]/cw,h:p.bbox[3]/ch};
+    });
+    liveTracks=callTrack(dets,t);
+    updateObjects();
+    needRender=true;
+  }).catch(function(e){
+    console.warn('Detection error:',e&&e.message||e);
+    setMsg('Detection error \u2014 turned off.','err'); chkDet.checked=false; liveTracks=[]; updateObjects(); needRender=true;
+  }).then(function(){ detBusy=false; });
+}
+
+var actxAudio=null;
+function ensureAudio(){
+  try{
+    if(!actxAudio){ var AC=window.AudioContext||window.webkitAudioContext; if(AC) actxAudio=new AC(); }
+    if(actxAudio&&actxAudio.state==='suspended') actxAudio.resume();
+  }catch(e){}
+}
+function beep(){
+  try{
+    if(!actxAudio) return;
+    var o=actxAudio.createOscillator(), g=actxAudio.createGain();
+    o.type='square'; o.frequency.value=880; g.gain.value=0.08;
+    o.connect(g); g.connect(actxAudio.destination); o.start(); o.stop(actxAudio.currentTime+0.18);
+  }catch(e){}
+}
+function updateObjects(){
+  var maxRisk=0;
+  while(objList.firstChild) objList.removeChild(objList.firstChild);
+  if(!liveTracks.length){
+    var li0=document.createElement('li'); var sp0=document.createElement('span');
+    sp0.textContent=chkDet.checked?'Nothing detected':'Detection is off'; li0.appendChild(sp0); objList.appendChild(li0);
+  }
+  liveTracks.slice().sort(function(a,b){return b.risk-a.risk;}).slice(0,8).forEach(function(t){
+    if(t.risk>maxRisk) maxRisk=t.risk;
+    var li=document.createElement('li'); li.className='r'+t.risk;
+    var a=document.createElement('span'); a.textContent=t.cls+(t.inPath?' \u00b7 in path':'');
+    var b=document.createElement('span');
+    b.textContent=(t.dist!==null?Math.round(t.dist)+' m':'\u2014 m')+(t.tau!==null?' \u00b7 TTC '+t.tau.toFixed(1)+' s':'');
+    li.appendChild(a); li.appendChild(b); objList.appendChild(li);
+  });
+  liveTracks.forEach(function(t){ if(t.risk>maxRisk) maxRisk=t.risk; });
+  stage.classList.toggle('danger',maxRisk===2);
+  if(maxRisk===2 && chkSound.checked){
+    var now=performance.now();
+    if(now-lastBeep>1200){ lastBeep=now; beep(); try{ if(navigator.vibrate) navigator.vibrate(180); }catch(e){} }
+  }
+}
+
+/* ---------- drawing ---------- */
+function drawBoxes(){
+  if(!chkDet.checked||!liveTracks.length) return;
+  var lw=Math.max(2,cw/320), fs=Math.max(11,Math.round(cw/58));
+  vctx.save();
+  vctx.lineWidth=lw; vctx.font='700 '+fs+'px system-ui,sans-serif'; vctx.textBaseline='middle'; vctx.textAlign='left';
+  liveTracks.forEach(function(t){
+    var col=t.risk===2?'#ff4d4d':(t.risk===1?'#ffb020':'#35e0c4');
+    var x=t.x*cw,y=t.y*ch,w=t.w*cw,h=t.h*ch;
+    vctx.strokeStyle=col; vctx.strokeRect(x,y,w,h);
+    var label=t.cls+(t.dist!==null?' '+Math.round(t.dist)+'m':'')+(t.tau!==null?' \u00b7 '+t.tau.toFixed(1)+'s':'');
+    var tw=vctx.measureText(label).width+fs*0.8, th=fs*1.6, ty=y-th<0?y:y-th;
+    vctx.fillStyle='rgba(0,0,0,0.7)'; vctx.fillRect(x,ty,tw,th);
+    vctx.fillStyle=col; vctx.fillText(label,x+fs*0.4,ty+th/2+1);
+  });
+  vctx.restore();
+}
+function renderView(now){
+  if(src.kind==='none'){ vctx.fillStyle='#05070a'; vctx.fillRect(0,0,cw,ch); return; }
+  vctx.drawImage(showOrig?srcCanvas:outCanvas,0,0,cw,ch);
+  if(!showOrig) drawBoxes();
+  var fs=Math.max(12,Math.round(cw/52));
+  if(showOrig){
+    vctx.font='700 '+fs+'px system-ui,sans-serif'; vctx.textBaseline='top';
+    vctx.fillStyle='rgba(0,0,0,0.6)'; vctx.fillRect(8,8,fs*6.2,fs*1.8);
+    vctx.fillStyle='#fff'; vctx.fillText('ORIGINAL',8+fs*0.6,8+fs*0.4);
+  }
+  if(now<horizonUntil){
+    var yy=+slHor.value/100*ch;
+    vctx.save(); vctx.setLineDash([10,8]); vctx.lineWidth=Math.max(2,cw/400); vctx.strokeStyle='rgba(53,224,196,0.9)';
+    vctx.beginPath(); vctx.moveTo(0,yy); vctx.lineTo(cw,yy); vctx.stroke(); vctx.restore();
+  }
+}
+
+/* ---------- sources: camera (front/rear) and photo ---------- */
+var wl=null;
+function lockScreen(){ try{ if('wakeLock' in navigator && !wl){ navigator.wakeLock.request('screen').then(function(l){ wl=l; l.addEventListener('release',function(){wl=null;}); }).catch(function(){}); } }catch(e){} }
+function unlockScreen(){ try{ if(wl){ wl.release(); wl=null; } }catch(e){} }
+document.addEventListener('visibilitychange',function(){ if(!document.hidden){ if(stream) lockScreen(); needProcess=true; needRender=true; } });
+
+function stopStream(){
+  if(stream){ stream.getTracks().forEach(function(t){ t.stop(); }); stream=null; }
+  try{ vid.pause(); }catch(e){}
+  vid.srcObject=null;
+  btnCam.textContent='Start camera'; btnCam.setAttribute('aria-pressed','false');
+  btnCam.classList.add('primary'); btnFlip.disabled=true;
+  unlockScreen();
+}
+function clearSource(){
+  src={kind:'none',el:null,w:0,h:0};
+  placeholder.classList.remove('hidden'); btnSave.disabled=true;
+  advMain.textContent='Waiting for a source\u2026'; advSub.textContent=''; advice.className='advice';
+  hudScore.textContent='Visibility \u2014'; hudScore.className='pill dim'; hudTags.textContent='\u2014'; hudTags.className='pill dim'; hudFps.textContent='\u2014';
+  stage.classList.remove('danger'); lastA=null; resetTrackers(); updateObjects();
+  needRender=true;
+}
+function newSource(kind,el,w,h){
+  src={kind:kind,el:el,w:w,h:h};
+  setSize(w,h);
+  placeholder.classList.add('hidden'); btnSave.disabled=false;
+  histFlags=[]; dSm=null; resetTrackers(); updateObjects();
+  needProcess=true; needRender=true;
+}
+
+function camError(err){
+  var n=err&&err.name, m;
+  if(n==='NotAllowedError'||n==='SecurityError') m='Camera permission denied. Allow camera access in your browser settings and try again.';
+  else if(n==='NotFoundError'||n==='OverconstrainedError') m='No matching camera was found.';
+  else if(n==='NotReadableError'||n==='AbortError') m='The camera is busy (another app may be using it).';
+  else m='Could not start the camera'+(err&&err.message?': '+err.message:'.');
+  setMsg(m,'err');
+}
+function startCam(deviceId){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    setMsg('Camera API unavailable \u2014 open this page over HTTPS (or localhost) in a modern browser.','err');
+    return Promise.resolve(false);
+  }
+  var v=deviceId?{deviceId:{exact:deviceId}}:{facingMode:{ideal:facing}};
+  v.width={ideal:1280}; v.height={ideal:720}; v.frameRate={ideal:30};
+  stopStream();
+  setMsg('Requesting camera\u2026');
+  var s;
+  return navigator.mediaDevices.getUserMedia({video:v,audio:false}).then(function(st){
+    s=st; vid.srcObject=st; vid.muted=true; return vid.play();
+  }).then(function(){
+    stream=s;
+    var tr=s.getVideoTracks()[0], st=(tr&&tr.getSettings)?tr.getSettings():{};
+    curDevId=st.deviceId||null;
+    if(st.facingMode) facing=(st.facingMode==='user')?'user':'environment';
+    camLabel=st.facingMode==='environment'?'Rear':(st.facingMode==='user'?'Front':((tr&&tr.label)||'Camera'));
+    if(tr) tr.addEventListener('ended',function(){ if(stream===s){ stopStream(); clearSource(); setMsg('Camera disconnected.','err'); } });
+    newSource('cam',vid,vid.videoWidth||1280,vid.videoHeight||720);
+    btnCam.textContent='Stop camera'; btnCam.setAttribute('aria-pressed','true'); btnCam.classList.remove('primary');
+    lockScreen();
+    return navigator.mediaDevices.enumerateDevices().then(function(l){
+      devs=l.filter(function(d){return d.kind==='videoinput';});
+    }).catch(function(){ devs=[]; }).then(function(){
+      btnFlip.disabled=!(devs.length>1);
+      setMsg(camLabel+' camera live.'+(devs.length>1?'':' Only one camera found.'),'ok');
+      return true;
+    });
+  }).catch(function(err){
+    if(s){ try{ s.getTracks().forEach(function(t){t.stop();}); }catch(e){} }
+    stream=null; camError(err); return false;
+  });
+}
+function flipCam(){
+  if(!stream) return;
+  btnFlip.disabled=true;
+  var prevId=curDevId, prevFacing=facing;
+  facing=(facing==='environment')?'user':'environment';
+  startCam(null).then(function(ok){
+    if(!ok){ facing=prevFacing; return startCam(prevId); }
+    if(prevId && curDevId===prevId && devs.length>1){
+      var i=0; for(var k=0;k<devs.length;k++){ if(devs[k].deviceId===prevId){ i=k; break; } }
+      return startCam(devs[(i+1)%devs.length].deviceId);
+    }
+  });
+}
+function toggleCam(){
+  ensureAudio();
+  if(stream){ stopStream(); clearSource(); setMsg('Camera stopped.'); return; }
+  startCam(null);
+}
+function loadPhoto(file){
+  if(!file) return;
+  if(!/^image\//.test(file.type)){ setMsg('Please choose an image file.','err'); return; }
+  stopStream();
+  var url=URL.createObjectURL(file), img=new Image();
+  img.onload=function(){
+    URL.revokeObjectURL(url);
+    if(!img.naturalWidth){ setMsg('That image has no pixels.','err'); return; }
+    newSource('photo',img,img.naturalWidth,img.naturalHeight);
+    setMsg('Photo loaded \u2014 enhancing and analysing.','ok');
+  };
+  img.onerror=function(){ URL.revokeObjectURL(url); setMsg('Could not decode that image.','err'); };
+  img.src=url;
+}
+
+function savePNG(){
+  if(src.kind==='none') return;
+  renderView(0);
+  view.toBlob(function(b){
+    if(!b){ setMsg('Could not encode PNG.','err'); return; }
+    var a=document.createElement('a'), u=URL.createObjectURL(b);
+    a.href=u; a.download='clearframe-'+new Date().toISOString().replace(/[:.]/g,'-').slice(0,19)+'.png';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(u); },1500);
+    setMsg('Saved '+cw+'\u00d7'+ch+' PNG.','ok');
+  },'image/png');
+}
+
+/* ---------- settings / events ---------- */
+function syncOutputs(){
+  vBoost.textContent=slBoost.value+'%';
+  vSpeed.textContent=slSpeed.value+' km/h';
+  vHc.textContent=(+slHc.value/10).toFixed(1)+' m';
+  vHor.textContent=slHor.value+'%';
+}
+slBoost.addEventListener('input',function(){ syncOutputs(); if(lastA) applyRecs(lastA.recs); });
+slSpeed.addEventListener('input',function(){ syncOutputs(); if(dSm!==null) renderAdvice(callAdvise(dSm)); });
+selRoad.addEventListener('change',function(){ if(dSm!==null) renderAdvice(callAdvise(dSm)); });
+slHc.addEventListener('input',function(){ syncOutputs(); });
+slHor.addEventListener('input',function(){ syncOutputs(); horizonUntil=performance.now()+2500; needRender=true; });
+chkDet.addEventListener('change',function(){ if(!chkDet.checked){ liveTracks=[]; updateObjects(); } needRender=true; });
+chkSound.addEventListener('change',function(){ if(chkSound.checked) ensureAudio(); });
+chkPy.addEventListener('change',function(){ if(chkPy.checked&&pyState==='off') loadPy(); engineText(); });
+btnCam.addEventListener('click',toggleCam);
+btnFlip.addEventListener('click',flipCam);
+fileInput.addEventListener('change',function(){ loadPhoto(fileInput.files&&fileInput.files[0]); fileInput.value=''; });
+function holdOn(e){ e.preventDefault(); showOrig=true; needRender=true; }
+function holdOff(){ showOrig=false; needRender=true; }
+btnCmp.addEventListener('pointerdown',holdOn);
+btnCmp.addEventListener('pointerup',holdOff);
+btnCmp.addEventListener('pointerleave',holdOff);
+btnCmp.addEventListener('pointercancel',holdOff);
+btnCmp.addEventListener('contextmenu',function(e){ e.preventDefault(); });
+btnCmp.addEventListener('keydown',function(e){ if(e.key===' '||e.key==='Enter'){ showOrig=true; needRender=true; } });
+btnCmp.addEventListener('keyup',holdOff);
+btnSave.addEventListener('click',savePNG);
+btnReset.addEventListener('click',function(){
+  slBoost.value=100; slSpeed.value=50; selRoad.value='dry'; slHc.value=13; slHor.value=45;
+  chkDet.checked=true; chkSound.checked=false;
+  syncOutputs(); P={dehaze:0.1,contrast:1.05,gamma:1,shadow:0.15,highlight:0.15};
+  needProcess=true; needRender=true; setMsg('Settings reset.');
+});
+window.addEventListener('beforeunload',function(){ stopStream(); });
+
+/* ---------- main loop ---------- */
+var frames=0, lastFps=performance.now(), lastAn=0;
+function tick(now){
+  requestAnimationFrame(tick);
+  try{
+    var live=(src.kind==='cam');
+    if(live && vid.videoWidth && (vid.videoWidth!==src.w || vid.videoHeight!==src.h)){
+      src.w=vid.videoWidth; src.h=vid.videoHeight; setSize(src.w,src.h);
+    }
+    if(live||needProcess){
+      needProcess=false;
+      if(processFrame()){ frames++; needRender=true; }
+    }
+    if(src.kind!=='none' && now-lastAn>=330){ lastAn=now; runAnalysis(); }
+    if(chkDet.checked && src.kind!=='none'){
+      if(modelState==='off') ensureModel();
+      else if(modelState==='ready' && !detBusy && now-lastDet>=(live?160:1500)) runDetection(now);
+    }
+    if(needRender || live || now<horizonUntil){ needRender=false; renderView(now); }
+    var dt=now-lastFps;
+    if(dt>=500){
+      if(src.kind==='cam') hudFps.textContent=camLabel+' \u00b7 '+Math.round(frames*1000/dt)+' fps';
+      else if(src.kind==='photo') hudFps.textContent='Photo';
+      frames=0; lastFps=now;
+    }
+  }catch(e){ console.warn('Frame error:',e&&e.message||e); }
+}
+
+/* ---------- init ---------- */
+glCanvas.width=cw; glCanvas.height=ch;
+setupGL();
+syncOutputs();
+engineText();
+updateObjects();
+renderView(0);
+if(chkPy.checked) loadPy();
+requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
